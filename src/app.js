@@ -4,8 +4,9 @@ import pool from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import tutorRoutes from "./routes/tutorRoutes.js";
 import slotRoutes from "./routes/slotRoutes.js";
-import { listSubjects } from "./controllers/tutorController.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import { listSubjects } from "./controllers/tutorController.js";
 
 const app = express();
 
@@ -26,5 +27,6 @@ app.get("/api/subjects", listSubjects);
 app.use("/api/tutors", tutorRoutes);
 app.use("/api/slots", slotRoutes);
 app.use("/api/bookings", bookingRoutes);
+app.use("/api/admin", adminRoutes);
 
 export default app;

@@ -9,7 +9,7 @@ const makeToken = (user) =>
 
 export const register = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password } = req.body;
 
     if (!name || name.trim().length < 2) {
       return res.status(400).json({ message: "Enter your name" });
@@ -20,22 +20,15 @@ export const register = async (req, res) => {
     if (!password || password.length < 6) {
       return res.status(400).json({ message: "Password must be at least 6 characters" });
     }
-    if (!["student", "tutor"].includes(role)) {
-      return res.status(400).json({ message: "Role must be student or tutor" });
-    }
 
     const hash = await bcrypt.hash(password, 10);
 
     const [result] = await pool.query(
-      "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
-      [name.trim(), email.toLowerCase(), hash, role]
+      "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'student')",
+      [name.trim(), email.toLowerCase(), hash]
     );
 
-    if (role === "tutor") {
-      await pool.query("INSERT INTO tutor_profiles (user_id) VALUES (?)", [result.insertId]);
-    }
-
-    const user = { id: result.insertId, name: name.trim(), email: email.toLowerCase(), role };
+    const user = { id: result.insertId, name: name.trim(), email: email.toLowerCase(), role: "student" };
     res.status(201).json({ token: makeToken(user), user });
   } catch (err) {
     if (err.code === "ER_DUP_ENTRY") {
